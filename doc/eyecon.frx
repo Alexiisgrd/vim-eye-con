@@ -1,0 +1,179 @@
+*eyecon.txt*  Des icones en ASCII pour les fichiers et les dossiers.
+
+Auteur :  Alexiisgrd
+Licence : MIT (voir le fichier LICENSE)
+Besoin :  Vim 8.0 ou plus recent
+
+==============================================================================
+SOMMAIRE                                                     *eyecon-contents*
+
+  1. Introduction ............................ |eyecon-intro|
+  2. Utilisation ............................. |eyecon-usage|
+  3. Fonctions pour les autres plugins ....... |eyecon-functions|
+  4. Options ................................. |eyecon-options|
+  5. Groupes de coloration ................... |eyecon-highlight|
+
+==============================================================================
+1. INTRODUCTION                                                 *eyecon-intro*
+
+Une icone pour chaque type de fichier, faite de simples caracteres ASCII :
+[lua], [md], [cfg], [key]... et "+" et "-" pour les dossiers fermes et
+ouverts. Aucune police speciale n'est necessaire, et rien ne casse sur un
+vieux terminal.
+
+Le plugin donne les icones ; vous les mettez dans votre 'statusline', et
+d'autres plugins les montrent dans leurs listes. Il marche avec tous les Vim
+depuis 8.0.0000.
+
+==============================================================================
+2. UTILISATION                                                  *eyecon-usage*
+
+                                                                     *:EyeCon*
+:EyeCon                 Montrer toutes les icones et les fichiers auxquels
+                        elles correspondent, dans une boite. Tapez pour
+                        filtrer : "lua", "config", ".yml"... <Up> et <Down> ou
+                        CTRL-K et CTRL-J font defiler, <PageUp> et <PageDown>
+                        aussi, CTRL-U efface le filtre, <Esc> quitte.
+
+:EyeCon {file}          Montrer l'icone d'un fichier. Le fichier peut ne pas
+                        exister. Avec un "/" a la fin, c'est un dossier.
+
+                                                              *<Plug>(eyecon)*
+<Plug>(eyecon)          Raccourci du mode normal qui lance |:EyeCon|. Il n'y a
+                        pas de touche par defaut : >
+                            nmap <Leader>i <Plug>(eyecon)
+<
+Pour voir l'icone du fichier dans la barre d'etat : >
+
+    set laststatus=2
+    set statusline=%{eyecon#statusline()}\ %f\ %m%=%l:%c
+<
+Comment l'icone est choisie, le nom etant compare en minuscules :
+  1. vos propres icones, |g:eyecon_custom|
+  2. le nom complet : Makefile, package.json, id_rsa
+  3. l'extension, la plus longue d'abord : .tar.gz, puis .gz
+  4. le debut du nom : Dockerfile.dev, LICENSE-MIT, .env.local
+  5. une extension inconnue de quatre caracteres au plus est sa propre icone
+  6. [cfg] pour les fichiers caches, |g:eyecon_unknown| pour les autres
+
+==============================================================================
+3. FONCTIONS POUR LES AUTRES PLUGINS                        *eyecon-functions*
+
+Un plugin peut se servir des icones quand elles sont la, et s'en passer
+sinon : >
+
+    let icon = get(g:, 'loaded_eyecon', 0) ? eyecon#file(name) . ' ' : ''
+<
+Faites ce test au moment d'afficher l'icone, pas au chargement de votre
+plugin : il peut etre charge avant vim-eye-con. Les fonctions ne lisent jamais
+le disque et gardent leurs resultats : elles sont assez rapides pour de
+longues listes. {path} peut etre un chemin complet ou un nom.
+
+                                                               *eyecon#file()*
+eyecon#file({path})     L'icone d'un fichier : "[lua]". Elle peut etre vide,
+                        voir |g:eyecon_unknown|.
+
+                                                              *eyecon#group()*
+eyecon#group({path})    Le groupe de coloration de cette icone : "EyeConCode".
+
+                                                               *eyecon#info()*
+eyecon#info({path})     Un dictionnaire qui dit tout sur elle :
+                          text      "[lua]"
+                          label     "lua"
+                          family    "Code"
+                          group     "EyeConCode"
+
+                                                             *eyecon#folder()*
+eyecon#folder({path}, {open})
+                        L'icone d'un dossier : "+", ou "-" quand {open} vaut
+                        1. Avec |g:eyecon_folders|, le genre du dossier
+                        aussi : "+ [test]". Son groupe est EyeConFolder.
+
+                                      *eyecon#buffer()* *eyecon#buffer_info()*
+eyecon#buffer({buf})
+eyecon#buffer_info({buf})
+                        L'icone d'un tampon ("%", ou un numero). Quand le nom
+                        ne dit rien, 'filetype' est utilise : un script sans
+                        extension est [py] ou [sh]. Les tampons speciaux sont
+                        [help], [list] et [term]. La seconde fonction renvoie
+                        le meme dictionnaire que |eyecon#info()|.
+
+                                                         *eyecon#statusline()*
+eyecon#statusline()     L'icone du tampon, pour 'statusline'.
+
+                                                                *eyecon#pad()*
+eyecon#pad({icon})      {icon} suivie des espaces qui alignent les noms dans
+                        une liste.
+
+                                                            *eyecon#refresh()*
+eyecon#refresh()        Relire les options, apres un ":let".
+
+                                                               *EyeConChanged*
+User EyeConChanged      Declenche quand les options changent. Un plugin qui
+                        montre des icones peut les redessiner : >
+                            autocmd User EyeConChanged call foo#redraw()
+<
+==============================================================================
+4. OPTIONS                                                    *eyecon-options*
+
+Avec vim-tuner, ces options sont dans ":Tuner vim-eye-con" et un changement
+s'applique tout de suite. Apres un ":let" a la main, appelez
+|eyecon#refresh()|.
+
+                                                           *g:eyecon_brackets*
+g:eyecon_brackets       Ce qui entoure le nom : '[]', '()', '<>', '{}' ou
+                        'none' (rien). Defaut : '[]'
+
+                                             *g:eyecon_closed* *g:eyecon_open*
+g:eyecon_closed         Icone d'un dossier ferme. Defaut : '+'
+g:eyecon_open           Icone d'un dossier ouvert. Defaut : '-'
+
+                                                            *g:eyecon_folders*
+g:eyecon_folders        1 : montrer le genre des dossiers connus apres "+" ou
+                        "-" : [src], [test], [doc], [git]... Defaut : 0
+
+                                                            *g:eyecon_unknown*
+g:eyecon_unknown        Nom pour les fichiers de type inconnu. '' : pas
+                        d'icone. Defaut : 'file'
+
+                                                             *g:eyecon_custom*
+g:eyecon_custom         Vos propres icones. Une cle est une extension avec son
+                        point, un nom complet, ou un dossier avec un "/" a la
+                        fin. Une valeur est un nom, ou une liste avec le nom
+                        et une famille (voir |eyecon-highlight|) : >
+                            let g:eyecon_custom = {
+                                  \ '.lua': 'moon',
+                                  \ 'Makefile': 'mk',
+                                  \ '.vault': ['safe', 'Key'],
+                                  \ 'kitchen/': 'cook',
+                                  \ }
+<
+                        Des noms de quatre caracteres au plus gardent les
+                        listes alignees. Defaut : {}
+
+==============================================================================
+5. GROUPES DE COLORATION                                    *eyecon-highlight*
+
+Le plugin n'a aucune couleur a lui. Chaque famille de fichiers a un groupe,
+lie a un groupe standard : il prend donc les couleurs de votre theme.
+
+  EyeConCode              langages de programmation   (defaut : Function)
+  EyeConWeb               HTML, CSS, JavaScript...    (defaut : Type)
+  EyeConShell             scripts du shell            (defaut : Statement)
+  EyeConDoc               textes et documents         (defaut : String)
+  EyeConConfig            reglages, compilation       (defaut : PreProc)
+  EyeConData              JSON, CSV, bases...         (defaut : Constant)
+  EyeConMedia             images, son, video, polices (defaut : Special)
+  EyeConArchive           archives, paquets, copies   (defaut : Identifier)
+  EyeConKey               cles et certificats         (defaut : WarningMsg)
+  EyeConGit               les fichiers de Git         (defaut : Title)
+  EyeConOther             les autres                  (defaut : Comment)
+  EyeConFolder            les dossiers                (defaut : Directory)
+  EyeConMenuBackground    derriere la boite           (defaut : Comment)
+  EyeConMenuBorder        la boite                    (defaut : Normal)
+  EyeConMenuTitle         son titre                   (defaut : Title)
+  EyeConMenuPrompt        le ">" du filtre            (defaut : Question)
+  EyeConMenuFamily        le nom de la famille        (defaut : Comment)
+  EyeConMenuCursor        le curseur du filtre        (defaut : reverse)
+
+ vim:tw=78:ts=8:ft=help:norl:

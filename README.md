@@ -1,5 +1,7 @@
 # vim-eye-con
 
+English | [French](README.fr.md)
+
 **Icons for files and folders, in plain ASCII.** `[lua]` `[md]` `[cfg]`
 `[key]`, `+` and `-`: no special font to install, nothing that breaks on an old
 terminal. For every Vim from 8.0 on.
